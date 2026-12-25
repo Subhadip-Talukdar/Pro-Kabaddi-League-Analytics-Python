@@ -1,4 +1,4 @@
-# Pro Kabaddi League Analysis (Seasons 1–10)
+# Pro Kabaddi League Analytics (Seasons 1–10)
 
 **Tools & Libraries:** Python (`pandas`, `numpy`, `plotly`, `scipy`) · Google Colab & Kaggle  
 **Dataset:** [kabaddiPy](https://github.com/kabaddiPy/kabaddiPy) official compiled PKL stats — Seasons 1–10 (2014 – Mar 2024), 12 teams, 1,064 matches  
