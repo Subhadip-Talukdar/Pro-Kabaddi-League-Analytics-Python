@@ -60,8 +60,8 @@ pro-kabaddi-league-analysis/
 │   └── clean_defensive_skills.csv
 │
 ├── Notebooks/
-│   ├── pkl_eda_Colab.ipynb
-│   └── pkl_eda_Kaggle.ipynb
+│   ├── pro-kabaddi-league-data-analytics-Colab.ipynb
+│   └── pro-kabaddi-league-data-analytics-Kaggle.ipynb
 │
 ├── DATA_PROFILE.md
 └── README.md
