@@ -97,26 +97,43 @@ Interactive visualizations were generated using **Plotly Express** (`template='p
 * **Players:** Horizontal bar chart of the **Top 10 All-Time Point Scorers (S1–S10)** and calculation of **star dependence** (average share of a team's points scored by its top 2 players per match).
 * **What Wins:** **Pearson correlation (`r`)** analysis and horizontal bar chart comparing season win % against `Tackle Success %`, `Tackle Points / Match`, `Raid Success %`, `Raid Points / Match`, and `Points Conceded / Match`.
 
-## 7. Data-Validation Tests
+## 7. Data-Validation & Statistical Tests
 
-All 4 automated integrity and reconciliation checks passed:
+### A. Data-Validation Tests
+
+All 5 automated integrity and reconciliation checks passed:
 
 | # | Test | Result | Status |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | No duplicated matches across seasons (`match_date`, teams, scores) | **0 duplicates** | **PASS** |
-| 2 | `winner` consistent with match scores (`Tie` when equal) | **0 mismatches** | **PASS** |
-| 3 | Sum of player points ≤ team score per team-match | **1 / 2,094 exceptions** | **PASS** |
-| 4 | Distinct teams after name standardization | **12 teams** | **PASS** |
+| 2 | Finals winners match known champion list (S1–S10) | **10/10 matched** | **PASS** |
+| 3 | `winner` consistent with match scores (`Tie` when equal) | **0 mismatches** | **PASS** |
+| 4 | Sum of player points ≤ team score per team-match | **1 / 2,094 exceptions** | **PASS** |
+| 5 | Distinct teams after name standardization | **12 teams** | **PASS** |
+
+### B. Statistical Hypothesis Tests
+
+Executed in Python using `scipy.stats` on the cleaned dataset (along with a Q-Q plot for normality):
+
+| # | Test | Key Metric / Result | p-value | Conclusion |
+| --- | --- | --- | --- | --- |
+| 1 | **Welch t-test** — Scoring S1–4 vs. S5–10 | **61.9** vs. **68.4** pts/match (`t = -8.567`) | `1.95e-16` | **Reject H₀** — S5–10 average scoring is significantly higher |
+| 2 | **Binomial Test** — Home advantage (50% baseline) | **156 / 333** home wins (**46.8%**) | `0.2731` | **Fail to reject H₀** — No significant home advantage |
+| 3 | **Shapiro-Wilk Test** — Normality of match totals (+ Q-Q plot) | `W = 0.9881`, skew = **0.44** | `0.0000` | **Reject H₀** — Match totals are slightly right-skewed / non-normal |
+| 4 | **Pearson Correlation** — Win % vs. Tackle points / match | `r = 0.50` (`0.497`) | `0.0000` | **Reject H₀** — Significant positive correlation |
+| 5 | **Pearson Correlation** — Win % vs. Raid points / match | `r = 0.20` (`0.199`) | `0.0434` | **Reject H₀** — Weak positive correlation |
+| 6 | **Pearson Correlation** — Win % vs. Points conceded / match | `r = -0.57` (`-0.570`) | `0.0000` | **Reject H₀** — Significant negative correlation |
+| 7 | **Chi-square Test** — Tie rate across seasons (season × tie) | `chi2 = 3.195`, `dof = 9` | `0.9561` | **Fail to reject H₀** — Tie rate is consistent across seasons |
 
 ## 8. Key Findings
 
 ### 1. Scoring Evolution, Close Games & Ties
-* **Higher-Scoring Game:** Average total points per match dipped from **68.2 (S1)** to **59.1–60.4 (S2–S4)**, then climbed steadily to **72.0 in S9 and S10**. Seasons 5–10 average **68.4 points/match** vs. **61.9** in S1–4 (Welch t-test, $p \approx 2 \times 10^{-16}$).
-* **Frequent Close Contests:** Roughly **34%** of matches are decided by 3 points or fewer, and ties remain stable across seasons (**6.7%–11.7%**, Chi-square $p = 0.96$).
+* **Higher-Scoring Game:** Average total points per match dipped from **68.2 (S1)** to **59.1–60.4 (S2–S4)**, then climbed steadily to **72.0 in S9 and S10**. Seasons 5–10 average **68.4 points/match** vs. **61.9** in S1–4 (Welch t-test, `t = -8.567`, `p = 1.95e-16`).
+* **Distribution & Competitiveness:** Match totals are slightly right-skewed (`skew = 0.44`, Shapiro-Wilk `W = 0.9881`, `p = 0.0000`, confirmed via Q-Q plot). Roughly **34%** of matches are decided by 3 points or fewer, and tie rates remain stable across seasons (**6.7%–11.7%**, Chi-square `chi2 = 3.195`, `dof = 9`, `p = 0.9561`).
 
 ### 2. Team Success, Consistency & Champions
 * **All-Time Win % Leaders:** **U Mumba (53.8%)**, **Gujarat Giants (52.5%)**, and **Patna Pirates (52.5%)** lead the league. **Tamil Thalaivas (29.1%)** and **Telugu Titans (29.2%)** sit at the bottom.
-* **Consistency:** **Tamil Thalaivas** are the most consistently low-performing team ($\sigma = 10.0$ pp), while **Puneri Paltan** are the most volatile ($\sigma = 21.5$ pp), swinging from bottom-of-table finishes to champions.
+* **Consistency:** **Tamil Thalaivas** are the most consistently low-performing team (`std = 10.0 pp`), while **Puneri Paltan** are the most volatile (`std = 21.5 pp`), swinging from bottom-of-table finishes to champions.
 * **Champions (S1–S10):** S1 Jaipur Pink Panthers · S2 U Mumba · **S3–S5 Patna Pirates (3-peat)** · S6 Bengaluru Bulls · S7 Bengal Warriors · S8 Dabang Delhi K.C. · S9 Jaipur Pink Panthers · S10 Puneri Paltan.
 
 ### 3. Top Players & Star Dependence
@@ -124,28 +141,28 @@ All 4 automated integrity and reconciliation checks passed:
 * **High Star Dependence:** On average, a team's **top-2 scorers account for 67.7%** of its points in a match, creating significant injury and form risk.
 
 ### 4. Home Advantage
-* Across **335 decisive home games**, home teams won **46.3%** (Binomial test, $p = 0.19$). There is **no statistically significant home advantage** in PKL, largely due to the caravan format and neutral/bio-bubble venues.
+* Across **333 decisive home games**, home teams won **156 matches (46.8%)** (Binomial test, `p = 0.2731`). There is **no statistically significant home advantage** in PKL, largely due to the caravan format and neutral/bio-bubble venues.
 
 ### 5. What Wins Kabaddi Matches: Defence vs. Attack
 * **Defence is the strongest predictor of winning:**
 
-| Metric | Pearson $r$ | $p$-value |
-|---|---:|---:|
-| **Tackle Success %** | **0.665** | 0.0000 |
-| **Points Conceded / Match** | **-0.570** | 0.0000 |
-| **Tackle Points / Match** | **0.497** | 0.0000 |
-| Raid Success % | 0.294 | 0.0429 |
-| Raid Points / Match | 0.199 | 0.0434 |
+| Metric | Pearson r | p-value |
+| --- | ---: | ---: |
+| **Tackle Success %** | **0.665** | `0.0000` |
+| **Points Conceded / Match** | **-0.570** | `0.0000` |
+| **Tackle Points / Match** | **0.497** | `0.0000` |
+| Raid Success % | 0.294 | `0.0429` |
+| Raid Points / Match | 0.199 | `0.0434` |
 
 * Stopping opponents (tackle efficiency and limiting points conceded) correlates far more strongly with season win % than raw raiding volume.
 
 ## 9. Recommendations
 
-1. **Prioritize Defenders at Auction:** Tackle success % ($r = 0.665$) is the single strongest driver of winning, yet raiders traditionally command the highest auction bids—creating market inefficiency for smart franchises.
+1. **Prioritize Defenders at Auction:** Tackle success % (`r = 0.665`) and limiting points conceded (`r = -0.570`) are the strongest drivers of winning, yet raiders traditionally command the highest auction bids—creating market inefficiency for smart franchises.
 2. **Reduce Star Dependence:** With **67.7%** of team points coming from just two players, invest in a reliable third scoring option and squad depth to protect against injuries.
-3. **Train for Close Finishes:** With ~1 in 3 matches decided by $\le 3$ points, dedicate practice scenarios to do-or-die raids and super-tackle execution in the final 2 minutes.
-4. **Ignore Home-Venue Bias:** Because there is no measurable home edge ($46.3\%$ win rate), prepare match tactics identically across home and away legs.
-5. **Balance Scouting for Consistency:** Pair win % with season-to-season standard deviation ($\sigma$) when evaluating rosters; model long-term core continuity on Patna Pirates' S3–S5 dynasty.
+3. **Train for Close Finishes:** With ~1 in 3 matches decided by 3 points or fewer, dedicate practice scenarios to do-or-die raids and super-tackle execution in the final 2 minutes.
+4. **Ignore Home-Venue Bias:** Because there is no measurable home edge (**46.8% win rate**, Binomial `p = 0.2731`), prepare match tactics identically across home and away legs.
+5. **Balance Scouting for Consistency:** Pair win % with season-to-season standard deviation when evaluating rosters; model long-term core continuity on Patna Pirates' S3–S5 dynasty.
 
 ## 10. Deliverables & Outputs
 
