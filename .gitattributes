@@ -1,0 +1,5 @@
+*.ipynb linguist-detectable=true
+*.ipynb linguist-language=Python
+Data/* linguist-vendored
+Cleaned Data/* linguist-vendored
+*.csv linguist-vendored
